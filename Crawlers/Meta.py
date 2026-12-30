@@ -1,49 +1,53 @@
 import json
 import time
+from datetime import date
 from typing import List
 
 from .Crawler import Crawler
 from .Job import Job
 
 METAURL = "https://www.metacareers.com/jobs/"
-
-from seleniumwire import webdriver
-from seleniumwire.utils import decode
-from datetime import date
+CHROMEDRIVER = "/usr/bin/chromedriver"  # shipped by the selenium image; selenium-manager can't download one offline
 
 
 class Meta(Crawler):
-
     def parse_job_page(self):
-        options = webdriver.ChromeOptions()
-        options.add_argument('--headless')
-        driver = webdriver.Chrome(options=options)
-        driver.maximize_window()
-        driver.get("https://www.metacareers.com/jobs/")
-        time.sleep(10)
-        for request in driver.requests:
-            if request.response:
-                if request.url == "https://www.metacareers.com/graphql":
-                    body = decode(request.response.body, request.response.headers.get('Content-Encoding', 'identity'))
+        from selenium.webdriver.chrome.service import Service
+        from seleniumwire import webdriver
+        from seleniumwire.utils import decode
 
-                    parsed = json.loads(body)["data"]
-                    if "job_search" in parsed:
-                        driver.quit()
-                        return parsed
+        options = webdriver.ChromeOptions()
+        for arg in ('--headless=new', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage'):
+            options.add_argument(arg)
+        driver = webdriver.Chrome(service=Service(CHROMEDRIVER), options=options)
+        try:
+            driver.get(METAURL)
+            best = []
+            for _ in range(12):  # up to ~60s for the job list graphql call
+                time.sleep(5)
+                for request in driver.requests:
+                    if not (request.response and "graphql" in request.url):
+                        continue
+                    body = decode(request.response.body, request.response.headers.get('Content-Encoding', 'identity'))
+                    try:
+                        data = json.loads(body).get("data") or {}
+                    except ValueError:
+                        continue
+                    found = (data.get("job_search_with_featured_jobs_v2") or {}).get("all_jobs") \
+                        or data.get("job_search") or []
+                    if len(found) > len(best):
+                        best = found
+                if best:
+                    return best
+            raise ValueError("Meta: no job_search graphql response seen")
+        finally:
+            driver.quit()
 
     def get_jobs(self) -> List[Job]:
         jobs = []
-        parsed = self.parse_job_page()["job_search"]
-        for j in parsed:
-            location = "N/A"
-            if len(j["locations"]) > 0:
-                location = j["locations"][0]
-            jobs.append(Job(company="meta", title=j["title"], date=date.today(), desc=j["teams"][0],
-                            id=j["id"], location=location, url="https://www.metacareers.com/jobs/{}".format(j["id"])))
-
+        for j in self.parse_job_page():
+            jobs.append(Job(company="meta", title=j["title"], date=date.today(),
+                            desc=", ".join(j.get("teams", []) + j.get("sub_teams", [])),
+                            id=j["id"], location="; ".join(j.get("locations") or []) or "N/A",
+                            url="https://www.metacareers.com/jobs/{}".format(j["id"])))
         return jobs
-
-
-if __name__ == '__main__':
-    meta = Meta()
-    print(meta.get_jobs())

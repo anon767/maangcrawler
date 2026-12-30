@@ -1,51 +1,264 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAANG Jobs — Amazon, Apple, Google, Meta, Microsoft, Netflix, Anthropic &amp; OpenAI openings in one place</title>
+<meta name="description" content="Search {{ '{:,}'.format(grand_total) }}+ live tech job openings from Amazon, Apple, Google, Meta, Microsoft, Netflix, Anthropic and OpenAI in one place. Refreshed daily. Filter by role, location and company.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="{{ canonical }}">
+<meta name="theme-color" content="#0b1020">
+<link rel="alternate" type="application/rss+xml" title="MAANG Jobs — latest openings" href="/rss">
+{% if page > 1 %}<link rel="prev" href="/?{{ base_qs }}{% if base_qs %}&amp;{% endif %}page={{ page - 1 }}">{% endif %}
+{% if page < total_pages %}<link rel="next" href="/?{{ base_qs }}{% if base_qs %}&amp;{% endif %}page={{ page + 1 }}">{% endif %}
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
-          integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MAANG Jobs">
+<meta property="og:title" content="MAANG Jobs — big-tech &amp; AI-lab openings in one place">
+<meta property="og:description" content="Search {{ '{:,}'.format(grand_total) }}+ live openings from Amazon, Apple, Google, Meta, Microsoft, Netflix, Anthropic &amp; OpenAI. Updated daily.">
+<meta property="og:url" content="https://maang.thecout.com/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="MAANG Jobs — big-tech &amp; AI-lab openings in one place">
+<meta name="twitter:description" content="Search {{ '{:,}'.format(grand_total) }}+ live openings, updated daily.">
 
-    <title>MAANG Crawler</title>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "MAANG Jobs",
+  "url": "https://maang.thecout.com/",
+  "description": "Search live job openings from Amazon, Apple, Google, Meta, Microsoft, Netflix, Anthropic and OpenAI in one place, updated daily.",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": "https://maang.thecout.com/?desc={search_term_string}",
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-RB79PH25D7"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-RB79PH25D7');
+</script>
+
+<style>
+  :root{
+    --bg:#0b1020; --panel:#141a2e; --panel2:#1b2340; --line:#273153;
+    --ink:#eef1fb; --muted:#9aa4c7; --accent:#6ea8ff; --accent-ink:#0b1020;
+    --amazon:#ff9900; --apple:#a2aaad; --google:#4285f4; --meta:#0866ff;
+    --microsoft:#00a4ef; --netflix:#e50914; --anthropic:#d97757; --openai:#10a37f;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+  a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+  .wrap{max-width:980px;margin:0 auto;padding:0 18px}
+
+  header.hero{background:
+      radial-gradient(1200px 400px at 10% -10%, rgba(110,168,255,.18), transparent 60%),
+      radial-gradient(1000px 360px at 100% 0%, rgba(16,163,127,.12), transparent 55%),
+      var(--bg);
+    border-bottom:1px solid var(--line);padding:44px 0 28px}
+  .brand{font-weight:800;letter-spacing:.3px;font-size:15px;color:var(--muted);text-transform:uppercase}
+  h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:.3em 0 .15em;font-weight:800}
+  h1 .grad{background:linear-gradient(90deg,#9ec5ff,#ffd79e);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{color:var(--muted);font-size:clamp(15px,2.4vw,18px);max-width:66ch;margin:.4em 0 1em}
+  .stats{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;color:var(--muted);font-size:14px}
+  .stats b{color:var(--ink)}
+  .dot{width:7px;height:7px;border-radius:50%;background:#30d158;display:inline-block;margin-right:6px;vertical-align:middle;box-shadow:0 0 0 3px rgba(48,209,88,.18)}
+
+  form.search{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;
+    display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:10px}
+  form.search input,form.search select{width:100%;background:var(--panel2);color:var(--ink);
+    border:1px solid var(--line);border-radius:9px;padding:11px 12px;font-size:15px}
+  form.search input::placeholder{color:#6f7aa3}
+  form.search button{background:var(--accent);color:var(--accent-ink);border:0;border-radius:9px;
+    padding:0 20px;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+  form.search button:hover{filter:brightness(1.07)}
+  @media(max-width:640px){form.search{grid-template-columns:1fr 1fr}form.search .c-span{grid-column:1/-1}form.search button{grid-column:1/-1;padding:12px}}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 2px}
+  .chip{display:inline-flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);
+    color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600}
+  .chip:hover{border-color:var(--accent);text-decoration:none}
+  .chip .n{color:var(--muted);font-weight:600}
+  .chip .swatch{width:9px;height:9px;border-radius:50%}
+  .examples{color:var(--muted);font-size:13.5px;margin:14px 0 2px}
+  .examples a{margin-right:4px}
+
+  .statsband{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:24px 0 4px}
+  @media(max-width:780px){.statsband{grid-template-columns:1fr}}
+  .scard{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px 16px}
+  .scard h3{margin:0 0 11px;font-size:13px;letter-spacing:.3px;text-transform:uppercase;color:var(--muted)}
+  .brow{display:flex;align-items:center;gap:9px;margin:7px 0;font-size:13.5px}
+  .brow .lbl{flex:0 0 42%;color:var(--ink)}
+  .brow .track{flex:1;height:8px;background:var(--panel2);border-radius:6px;overflow:hidden}
+  .brow .bar{display:block;height:100%;background:linear-gradient(90deg,#6ea8ff,#9ec5ff);border-radius:6px}
+  .brow .val{flex:0 0 auto;color:var(--muted);min-width:46px;text-align:right}
+  .big{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:6px}
+  .big .n{font-size:26px;font-weight:800;line-height:1} .big .k{color:var(--muted);font-size:12.5px}
+
+  main{padding:24px 0 10px}
+  .results-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .results-head h2{font-size:18px;margin:0}
+  .muted{color:var(--muted)}
+
+  .job{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px 16px 14px;margin-bottom:12px;transition:border-color .15s,transform .15s}
+  .job:hover{border-color:#3a4a7d;transform:translateY(-1px)}
+  .job .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .badge{font-size:11.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#0b1020;border-radius:6px;padding:3px 8px}
+  .job h3{font-size:16.5px;margin:2px 0 4px;font-weight:700;line-height:1.3}
+  .job .meta{color:var(--muted);font-size:13.5px;display:flex;flex-wrap:wrap;gap:4px 14px}
+  .job .desc{color:#c7cde6;font-size:14px;margin:9px 0 12px}
+  .job .go{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 13px;font-weight:700;font-size:13.5px;color:var(--ink)}
+  .job .go:hover{border-color:var(--accent);text-decoration:none}
+
+  .empty{background:var(--panel);border:1px dashed var(--line);border-radius:13px;padding:28px;text-align:center;color:var(--muted)}
+
+  nav.pager{display:flex;align-items:center;justify-content:center;gap:14px;margin:22px 0 8px}
+  nav.pager a,nav.pager span{padding:9px 15px;border:1px solid var(--line);border-radius:9px;font-weight:700;font-size:14px}
+  nav.pager a{background:var(--panel);color:var(--ink)}
+  nav.pager a:hover{border-color:var(--accent);text-decoration:none}
+  nav.pager .cur{color:var(--muted);border-color:transparent;font-weight:600}
+  nav.pager .disabled{color:#4a5680;border-color:var(--line);opacity:.5}
+
+  footer{border-top:1px solid var(--line);margin-top:26px;padding:22px 0 40px;color:var(--muted);font-size:13px}
+  footer p{margin:.3em 0}
+</style>
 </head>
 <body>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
-        crossorigin="anonymous"></script>
-
-
-<div class="container bg-dark p-5">
-    <h1 class="text-white text-center">MAANG Job Search</h1>
-</div>
-<br>
-<div class="container bg-light p-2 rounded-2">
-    <form>
-        <div class="mb-3">
-            <label for="job" class="form-label"><strong>Search:</strong></label>
-            <input type="text" name="job" class="form-control" id="job"/>
-        </div>
-        <button type="submit" class="btn btn-sm btn-primary"><strong>search</strong></button>
-    </form>
-</div>
-<br>
-<div class="container p-0 rounded-2">
-    <h5 class="text-white">Results</h5>
-    {%for job in jobs%}
-    <div class="card bg-light mb-3">
-        <div class="card-header text-start">{{job['title']}}@{{job['company']}}</div>
-        <div class="card-body">
-            <a href="{{job['url']}}">{{job['id']}}</a>
-            {{job['desc']}}
-
-        </div>
-        <div class="card-footer bg-transparent">
-            From {{job['date']}} at {{job['location']}}
-        </div>
+<header class="hero">
+  <div class="wrap">
+    <div class="brand">MAANG&nbsp;Jobs</div>
+    <h1>Big&#8209;tech &amp; AI&#8209;lab jobs, <span class="grad">all in one search</span></h1>
+    <p class="lede">Every current opening from <strong>Amazon, Apple, Google, Meta, Microsoft, Netflix, Anthropic and OpenAI</strong>,
+      pulled straight from their official careers pages and refreshed every day — searchable in one place instead of eight.</p>
+    <div class="stats">
+      <span><span class="dot"></span><b>{{ '{:,}'.format(grand_total) }}</b>&nbsp;open roles</span>
+      {% if updated %}<span>Refreshed daily · last update <b>{{ updated }}</b></span>{% endif %}
+      <span>100% free · links go to the official posting</span>
     </div>
-    {%endfor%}
-</div>
+
+    <form class="search" method="get" action="/" role="search" aria-label="Job search">
+      <input class="c-span" type="text" name="desc" value="{{ request.args.get('desc','') }}" placeholder="Role or keyword — e.g. Software Engineer" aria-label="Role or keyword" autofocus>
+      <input type="text" name="location" value="{{ request.args.get('location','') }}" placeholder="Location — e.g. London" aria-label="Location">
+      <select name="company" aria-label="Company">
+        <option value="">All companies</option>
+        {% for key in companies %}
+          <option value="{{ key }}" {% if request.args.get('company','')|lower == key %}selected{% endif %}>{{ key|capitalize }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Search</button>
+    </form>
+
+    <div class="chips" aria-label="Browse by company">
+      {% for key in companies %}
+        <a class="chip" href="/?company={{ key }}"><span class="swatch" style="background:var(--{{ key }})"></span>{{ key|capitalize }} <span class="n">{{ '{:,}'.format(counts.get(key,0)) }}</span></a>
+      {% endfor %}
+    </div>
+    <div class="examples">Popular searches:
+      <a href="/?desc=Software Engineer">Software Engineer</a>·
+      <a href="/?desc=Machine Learning">Machine Learning</a>·
+      <a href="/?desc=Product Manager">Product Manager</a>·
+      <a href="/?desc=Research">Research</a>·
+      <a href="/?location=Remote">Remote</a>
+    </div>
+  </div>
+</header>
+
+{% if stats %}
+<section class="wrap" aria-label="Statistics">
+  {% set amax = stats.area[0][1] if stats.area and stats.area[0][1] > 0 else 1 %}
+  {% set rmax = stats.region[0][1] if stats.region and stats.region[0][1] > 0 else 1 %}
+  <div class="statsband">
+    <div class="scard">
+      <h3>Openings by function</h3>
+      {% for label,count in stats.area[:7] %}
+      <div class="brow"><span class="lbl">{{ label }}</span>
+        <span class="track"><span class="bar" style="width:{{ (count*100//amax) }}%"></span></span>
+        <span class="val">{{ '{:,}'.format(count) }}</span></div>
+      {% endfor %}
+    </div>
+    <div class="scard">
+      <h3>Openings by region</h3>
+      {% for label,count in stats.region[:6] %}
+      <div class="brow"><span class="lbl">{{ label }}</span>
+        <span class="track"><span class="bar" style="width:{{ (count*100//rmax) }}%"></span></span>
+        <span class="val">{{ '{:,}'.format(count) }}</span></div>
+      {% endfor %}
+      <div class="muted" style="margin-top:8px;font-size:12.5px">Remote-friendly: <b style="color:var(--ink)">{{ '{:,}'.format(stats.remote) }}</b></div>
+    </div>
+    <div class="scard">
+      <h3>Freshness &amp; trend</h3>
+      <div class="big">
+        <div><div class="n">{{ '{:,}'.format(stats.recency.total) }}</div><div class="k">total open</div></div>
+        <div><div class="n">{{ '{:,}'.format(stats.recency.last30) }}</div><div class="k">posted ≤30d</div></div>
+        <div><div class="n">{{ '{:,}'.format(stats.recency.last7) }}</div><div class="k">posted ≤7d</div></div>
+      </div>
+      {% set tr = stats.trend %}
+      {% if tr and tr|length >= 2 %}
+        {% set delta = tr[-1][1] - tr[0][1] %}
+        <p class="muted" style="font-size:12.5px">{{ '+' if delta >= 0 else '' }}{{ '{:,}'.format(delta) }} total openings since {{ tr[0][0] }} ({{ tr|length }} days tracked).</p>
+      {% else %}
+        <p class="muted" style="font-size:12.5px">Daily trend tracking just started{% if tr %} ({{ tr[0][0] }}){% endif %}. Increase/decline over time will show here as snapshots accrue.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<main class="wrap">
+  {% set q_desc = request.args.get('desc','')|trim %}
+  {% set q_co = request.args.get('company','')|trim %}
+  {% set q_loc = request.args.get('location','')|trim %}
+  <div class="results-head">
+    {% if has_query %}
+      <h2>{{ '{:,}'.format(result_total) }} result{{ '' if result_total == 1 else 's' }}{% if q_desc %} for “{{ q_desc }}”{% endif %}{% if q_co %} at {{ q_co|capitalize }}{% endif %}{% if q_loc %} in {{ q_loc }}{% endif %}</h2>
+    {% else %}
+      <h2>Latest postings</h2>
+    {% endif %}
+    <span class="muted">page {{ page }} of {{ total_pages }}</span>
+  </div>
+
+  {% if jobs %}
+    {% for job in jobs %}
+      {% set co = (job.company or '')|lower %}
+      <article class="job">
+        <div class="top">
+          <span class="badge" style="background:var(--{{ co }},#8893c0)">{{ job.company }}</span>
+          <span class="meta">{% if job.location %}{{ job.location }}{% endif %}{% if job.date %} · {{ job.date }}{% endif %}</span>
+        </div>
+        <h3>{{ job.title }}</h3>
+        {% if job.desc %}<div class="desc">{{ job.desc }}</div>{% endif %}
+        <a class="go" href="{{ job.url }}" target="_blank" rel="noopener nofollow">View posting &#8599;</a>
+      </article>
+    {% endfor %}
+
+    <nav class="pager" aria-label="Pagination">
+      {% if page > 1 %}<a href="/?{{ base_qs }}{% if base_qs %}&{% endif %}page={{ page-1 }}" rel="prev">← Prev</a>{% else %}<span class="disabled">← Prev</span>{% endif %}
+      <span class="cur">Page {{ page }} / {{ total_pages }}</span>
+      {% if page < total_pages %}<a href="/?{{ base_qs }}{% if base_qs %}&{% endif %}page={{ page+1 }}" rel="next">Next →</a>{% else %}<span class="disabled">Next →</span>{% endif %}
+    </nav>
+  {% else %}
+    <div class="empty">
+      {% if has_query %}No matching openings right now. Try a broader keyword, or clear the location/company filter.{% else %}No postings loaded yet — check back shortly.{% endif %}
+      <div style="margin-top:10px"><a href="/">Reset search</a></div>
+    </div>
+  {% endif %}
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>MAANG Jobs aggregates publicly listed openings from Amazon, Apple, Google, Meta, Microsoft, Netflix, Anthropic and OpenAI and links to each company’s official careers page. Listings refresh daily{% if updated %} (last update {{ updated }}){% endif %}.</p>
+    <p>Independent project · not affiliated with or endorsed by any of these companies. All trademarks belong to their respective owners.</p>
+    <p><a href="/rss">RSS feed</a> · <a href="/sitemap.xml">Sitemap</a></p>
+  </div>
+</footer>
 
 </body>
 </html>

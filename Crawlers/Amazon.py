@@ -1,34 +1,28 @@
-import json
 from typing import List
 
-import requests
 from .Crawler import Crawler
 from .Job import Job
 
-AMAZONURL = "https://www.amazon.jobs/en/search.json?base_query=&loc_query=&latitude=&longitude=&loc_group_id=&invalid_location=false&country=&city=&region=&county=&offset={}&result_limit={}"
+AMAZONURL = "https://www.amazon.jobs/en/search.json?offset={}&result_limit={}&sort=recent"
 JOBSPERPAGE = 100
+MAX_OFFSET = 10000  # amazon.jobs refuses to page past 10k results
 
 
 class Amazon(Crawler):
-    def __init__(self):
-        self.parsed_json = self.parse_job_page()
-        self.total_jobs = self.parsed_json["hits"]
-
-    def parse_job_page(self, i=0):
-        website = requests.get(AMAZONURL.format(JOBSPERPAGE * i, JOBSPERPAGE))
-        return json.loads(website.text)
-
     def get_jobs(self) -> List[Job]:
         jobs = []
-        for i in range(0, self.total_jobs // JOBSPERPAGE):
-            parsed_jobs = self.parse_job_page(i)
-            for j in parsed_jobs["jobs"]:
-                jobs.append(Job(company=j["company_name"], title=j["title"], date=j["posted_date"],
-                                desc=j["description_short"], id=j["id_icims"],
-                                location=j["location"], url="https://www.amazon.jobs/en/jobs/{}".format(j["id_icims"])))
+        offset = 0
+        while offset < MAX_OFFSET:
+            page = self.get(AMAZONURL.format(offset, JOBSPERPAGE)).json()
+            if not page.get("jobs"):
+                break
+            for j in page["jobs"]:
+                jobs.append(Job(company="amazon", title=j["title"], date=j.get("posted_date"),
+                                desc=j.get("description_short"), id=j["id_icims"] if j.get("id_icims") else j["id"],
+                                location=j.get("normalized_location") or j.get("location"),
+                                url="https://www.amazon.jobs" + j["job_path"] if j.get("job_path")
+                                else "https://www.amazon.jobs/en/jobs/{}".format(j["id"])))
+            offset += JOBSPERPAGE
+            if offset >= page.get("hits", 0):
+                break
         return jobs
-
-
-if __name__ == '__main__':
-    amazon = Amazon()
-    print(amazon.get_jobs())
